@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Healthy Aging</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Smooth transitions & custom scrollbar */
+        body { -webkit-tap-highlight-color: transparent; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-800 font-sans antialiased text-slate-800">
+
+    <!-- Container Utama (Maksimal seukuran layar HP) -->
+    <div id="app" class="max-w-md mx-auto min-h-screen bg-orange-50 relative overflow-hidden shadow-2xl shadow-black/50">
+        
+        <!-- ============================================== -->
+        <!-- VIEW: HOME                                     -->
+        <!-- ============================================== -->
+        <div id="view-home" class="view-section pb-12 fade-in">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-orange-500 to-red-500 text-white p-6 rounded-b-3xl shadow-lg">
+                <h1 class="text-2xl font-bold mb-2">Halo, Sobat Sehat! 👋</h1>
+                <p class="text-orange-50 text-sm opacity-90">Mari menua dengan gaya, mandiri, dan bebas bergerak.</p>
+                
+                <!-- Progress Bar -->
+                <div class="mt-6 bg-white/20 p-4 rounded-xl backdrop-blur-sm">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-semibold text-sm">Progres Belajarmu</span>
+                        <span id="progress-text" class="font-bold">0%</span>
+                    </div>
+                    <div class="w-full bg-orange-200/50 rounded-full h-2.5">
+                        <div id="progress-bar" class="bg-white h-2.5 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                    <p id="progress-complete" class="text-xs mt-2 font-medium flex items-center hidden">
+                        <i data-lucide="award" class="w-4 h-4 mr-1"></i> Luar biasa! Kamu sudah menguasai ilmunya.
+                    </p>
+                </div>
+            </div>
+
+            <div class="px-4 mt-[-20px]">
+                <!-- Habit Tracker -->
+                <div class="bg-white p-5 rounded-2xl shadow-md mb-6 border border-orange-100 z-10 relative">
+                    <h2 class="text-slate-800 font-bold mb-3 flex items-center">
+                        <i data-lucide="check-circle" class="w-5 h-5 text-green-500 mr-2"></i>
+                        Pencatat "Ngemil" Olahraga
+                    </h2>
+                    <p class="text-xs text-slate-500 mb-4">Cukup 5 menit aja tiap sesinya. Udah lakuin yang mana hari ini?</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <!-- Pagi -->
+                        <button id="btn-snack-morning" onclick="toggleSnack('morning')" class="flex flex-col items-center justify-center p-3 rounded-xl transition-all bg-slate-50 border border-slate-200 opacity-70">
+                            <i id="icon-snack-morning" data-lucide="sun" class="w-6 h-6 mb-1 text-slate-400"></i>
+                            <span class="text-xs font-semibold text-slate-700">Pagi</span>
+                        </button>
+                        <!-- Siang -->
+                        <button id="btn-snack-afternoon" onclick="toggleSnack('afternoon')" class="flex flex-col items-center justify-center p-3 rounded-xl transition-all bg-slate-50 border border-slate-200 opacity-70">
+                            <i id="icon-snack-afternoon" data-lucide="coffee" class="w-6 h-6 mb-1 text-slate-400"></i>
+                            <span class="text-xs font-semibold text-slate-700">Siang</span>
+                        </button>
+                        <!-- Malam -->
+                        <button id="btn-snack-night" onclick="toggleSnack('night')" class="flex flex-col items-center justify-center p-3 rounded-xl transition-all bg-slate-50 border border-slate-200 opacity-70">
+                            <i id="icon-snack-night" data-lucide="moon" class="w-6 h-6 mb-1 text-slate-400"></i>
+                            <span class="text-xs font-semibold text-slate-700">Malam</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- List Bab -->
+                <h2 class="text-slate-800 font-bold mb-4 px-1">Mulai Petualanganmu:</h2>
+                <div id="chapter-list" class="space-y-4">
+                    <!-- List bab akan di-render menggunakan JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- VIEW: CHAPTER                                  -->
+        <!-- ============================================== -->
+        <div id="view-chapter" class="view-section hidden fade-in min-h-screen">
+            <!-- Nav Header -->
+            <div class="bg-white p-4 flex items-center shadow-sm sticky top-0 z-10">
+                <button onclick="switchView('home')" class="mr-3 p-2 rounded-full hover:bg-slate-100 transition-colors">
+                    <i data-lucide="arrow-left" class="w-5 h-5 text-slate-700"></i>
+                </button>
+                <span class="font-bold text-slate-800 truncate">Materi Singkat</span>
+            </div>
+
+            <div class="p-5 pb-24">
+                <div class="flex items-center justify-center mb-6 mt-4">
+                    <div id="chapter-icon-container" class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-sm border-4 border-orange-100">
+                        <!-- Icon JS -->
+                    </div>
+                </div>
+                
+                <h1 id="chapter-title" class="text-2xl font-extrabold text-slate-800 text-center mb-6"></h1>
+
+                <div class="bg-white rounded-2xl p-6 shadow-sm mb-6 border border-slate-100">
+                    <h3 class="font-bold text-slate-800 mb-4 border-b pb-2 text-sm uppercase tracking-wider text-orange-600">Inti Sarinya:</h3>
+                    <ul id="chapter-points" class="space-y-4">
+                        <!-- Points JS -->
+                    </ul>
+                </div>
+
+                <div class="bg-gradient-to-br from-orange-50 to-red-50 rounded-2xl p-6 shadow-sm border border-orange-200 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10">
+                        <i data-lucide="zap" class="w-16 h-16 text-orange-500"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 mb-2 flex items-center relative z-10">
+                        <span class="bg-orange-500 text-white text-xs px-2 py-1 rounded-md mr-2">TIPS REALISTIS</span> 
+                    </h3>
+                    <p id="chapter-real-life" class="text-slate-700 text-sm italic leading-relaxed relative z-10"></p>
+                </div>
+            </div>
+
+            <!-- Floating Button -->
+            <div class="absolute bottom-0 left-0 right-0 p-4 bg-white/90 backdrop-blur-md border-t border-slate-200 flex justify-center z-20">
+                <button onclick="startQuiz()" class="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold py-3.5 rounded-xl shadow-lg hover:shadow-xl transition-all transform active:scale-95 flex justify-center items-center">
+                    Tes Pemahaman Yuk! <i data-lucide="arrow-right" class="w-5 h-5 ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- VIEW: QUIZ                                     -->
+        <!-- ============================================== -->
+        <div id="view-quiz" class="view-section hidden fade-in min-h-screen bg-slate-800 text-white flex flex-col justify-center items-center p-5">
+            <div class="w-full">
+                <div class="flex justify-between items-center mb-8">
+                    <span id="quiz-progress-text" class="text-slate-400 font-semibold text-sm"></span>
+                    <button onclick="switchView('chapter')" class="text-slate-400 hover:text-white text-sm underline">Batal</button>
+                </div>
+
+                <h2 id="quiz-question" class="text-2xl font-bold mb-8 leading-snug"></h2>
+
+                <div id="quiz-options" class="space-y-4">
+                    <!-- Options JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- VIEW: RESULT                                   -->
+        <!-- ============================================== -->
+        <div id="view-result" class="view-section hidden fade-in min-h-screen flex flex-col justify-center items-center p-5 text-center">
+            <div class="bg-white p-8 rounded-3xl shadow-xl w-full border border-orange-100">
+                <div class="w-24 h-24 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i data-lucide="award" class="w-12 h-12 text-orange-500"></i>
+                </div>
+                
+                <h2 class="text-2xl font-extrabold text-slate-800 mb-2">Mantap! 🎉</h2>
+                <p class="text-slate-600 mb-6 text-sm">
+                    Kamu berhasil menyelesaikan Bab ini dengan skor <strong id="result-score" class="text-orange-500"></strong>.
+                </p>
+                
+                <div class="bg-slate-50 p-4 rounded-xl mb-8 border border-slate-100">
+                    <p class="text-slate-700 italic text-sm">
+                        "Ingat, konsistensi kecil tiap hari lebih berharga daripada niat besar yang cuma diangan-angan. Yuk, lanjut ngemil olahraganya!"
+                    </p>
+                </div>
+
+                <button onclick="switchView('home')" class="w-full bg-slate-800 text-white font-bold py-3.5 rounded-xl hover:bg-slate-700 transition-colors shadow-md">
+                    Kembali ke Menu Utama
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JavaScript Logika -->
+    <script>
+        // --- DATA MATERI & KUIS ---
+        const chapters = [
+            {
+                id: 1,
+                title: "Bab 1: Menua itu Pasti, Bebas Bergerak itu Pilihan!",
+                icon: "smile", iconColor: "text-orange-500",
+                points: [
+                    "Tujuan utama kita BUKAN pamer perut six-pack di pantai.",
+                    "Target aslinya: Kemandirian. Bisa angkat galon, gendong cucu, dan naik tangga tanpa ngos-ngosan.",
+                    "Seiring usia, otot dan tulang memang menurun alami, tapi kita punya kendali penuh buat memperlambatnya."
+                ],
+                realLife: "Gak perlu pusing cari jadwal kosong buat ke gym. Mulai hari ini, niatkan dalam hati: 'Saya olahraga supaya besok tetap bisa jalan-jalan santai tanpa encok.'",
+                quiz: [
+                    { q: "Apa tujuan utama olahraga buat kita yang sudah dewasa ini?", options: ["Biar bisa ikut audisi binaragawan", "Biar tetap mandiri dan bisa main sama anak/cucu", "Biar bisa makan gorengan tiap hari"], ans: 1 },
+                    { q: "Apa yang biasanya menurun secara alami saat kita menua?", options: ["Kapasitas memori HP", "Massa otot dan kepadatan tulang", "Jumlah jam tidur"], ans: 1 },
+                    { q: "Mana kalimat yang paling pas buat mindset kita?", options: ["Menua itu pilihan, bergerak itu pasti", "Menua itu pasti, bebas bergerak itu pilihan", "Rebahan adalah jalan ninjaku"], ans: 1 }
+                ]
+            },
+            {
+                id: 2,
+                title: "Bab 2: Otot Kawat Tulang Besi (Tanpa Alat Mahal)",
+                icon: "shield", iconColor: "text-red-500",
+                points: [
+                    "Otot itu ibarat 'baju zirah' yang melindungi sendi dan tulang kita dari benturan.",
+                    "Latih otot kaki dengan gerakan 'Bangkit dari Kursi' (Chair Squats).",
+                    "Latih otot dada & lengan dengan 'Push-up Dinding'. Lebih aman buat pergelangan tangan!",
+                    "Gunakan botol air mineral penuh sebagai pengganti barbel/dumbbell."
+                ],
+                realLife: "Pas lagi duduk nonton berita, coba deh berdiri dan duduk lagi di kursi sebanyak 10 kali. Kalau mau ambil barang di lemari atas, rasanya bakal jauh lebih enteng!",
+                quiz: [
+                    { q: "Otot yang kuat berfungsi sebagai apa bagi tubuh kita?", options: ["Sebagai beban yang bikin berat", "Sebagai 'baju zirah' pelindung sendi dan tulang", "Sebagai syarat masuk mall"], ans: 1 },
+                    { q: "Gerakan apa yang paling aman buat melatih dada & lengan tanpa bikin tangan sakit?", options: ["Push-up di lantai berbatu", "Push-up sambil handstand", "Push-up di dinding (Wall Push-ups)"], ans: 2 },
+                    { q: "Alat gratis apa di rumah yang bisa jadi pengganti barbel?", options: ["Botol air mineral isi penuh", "Panci isi sayur sop", "Kucing peliharaan"], ans: 0 }
+                ]
+            },
+            {
+                id: 3,
+                title: "Bab 3: Jurus Bangau Keseimbangan Anti-Jatuh",
+                icon: "activity", iconColor: "text-teal-500",
+                points: [
+                    "Jatuh adalah salah satu musuh terbesar saat usia bertambah.",
+                    "Melatih keseimbangan sangat krusial biar tubuh nggak gampang goyah.",
+                    "Coba lakukan 'Flamingo Stand' (berdiri satu kaki). Boleh sambil pegangan dinding kalau awal-awal masih goyang."
+                ],
+                realLife: "Praktekkan ini pas lagi sikat gigi pagi atau malam! Sikat gigi sambil berdiri satu kaki secara bergantian selama 10-30 detik. Waktu gak terbuang, keseimbangan dapat.",
+                quiz: [
+                    { q: "Kenapa kita perlu banget melatih keseimbangan?", options: ["Biar bisa atraksi di pesta", "Mencegah risiko jatuh di hari tua", "Biar gampang pakai sepatu"], ans: 1 },
+                    { q: "Apa nama gaya berdiri satu kaki yang direkomendasikan?", options: ["Gaya Kuda Lumping", "Gaya Katak Melompat", "Flamingo Stand"], ans: 2 },
+                    { q: "Kapan waktu paling asyik dan menghemat waktu buat latihan ini?", options: ["Pas lagi sikat gigi", "Pas lagi nyetir mobil", "Pas lagi tidur nyenyak"], ans: 0 }
+                ]
+            },
+            {
+                id: 4,
+                title: "Bab 4: Usir Kaku Sendi, Sayonara Badan Jompo!",
+                icon: "heart", iconColor: "text-pink-500",
+                points: [
+                    "Biar badan nggak berasa 'terkunci' pas bangun tidur atau kelamaan duduk.",
+                    "Gunakan handuk mandi untuk peregangan (Towel Stretch) ke atas kepala.",
+                    "Buka postur dada yang bungkuk gara-gara keseringan nunduk main HP/Laptop.",
+                    "Putar bahu dan leher perlahan biar otot yang tegang jadi rileks."
+                ],
+                realLife: "Habis mandi, jangan langsung taruh handuknya. Pegang ujung-ujungnya, angkat lurus ke atas kepala perlahan. Rasakan dadamu terbuka lega. Ah mantap!",
+                quiz: [
+                    { q: "Apa benda simpel di kamar mandi yang bisa dipakai peregangan?", options: ["Gayung", "Handuk mandi", "Sikat WC"], ans: 1 },
+                    { q: "Peregangan handuk paling bagus buat ngatasi masalah apa?", options: ["Postur dada bungkuk karena sering main HP", "Rambut rontok", "Perut kembung"], ans: 0 },
+                    { q: "Gimana cara melemaskan otot leher yang tegang habis kerja?", options: ["Kibas-kibaskan rambut", "Putar bahu dan tengok kanan-kiri perlahan", "Tahan napas 1 menit"], ans: 1 }
+                ]
+            },
+            {
+                id: 5,
+                title: "Bab 5: Jantung Sehat Modal Santai",
+                icon: "zap", iconColor: "text-yellow-500",
+                points: [
+                    "Kardio ringan penting untuk melatih paru-paru dan melancarkan sirkulasi darah.",
+                    "Gak harus lari maraton kok! Jalan cepat di tempat (Marching in Place) udah cukup.",
+                    "Bisa juga pakai 1 anak tangga di rumah, naik-turun secara berulang."
+                ],
+                realLife: "Lagi nonton sinetron atau berita TV favorit? Pas iklan muncul, langsung berdiri dan jalan cepat di tempat sambil ayunkan tangan sampai iklannya selesai. Gak kerasa capeknya!",
+                quiz: [
+                    { q: "Apa manfaat utama kardio ringan?", options: ["Melatih paru-paru dan sirkulasi darah", "Bikin kulit bersinar", "Nambah tinggi badan"], ans: 0 },
+                    { q: "Olahraga jantung apa yang bisa dilakuin sambil nonton TV?", options: ["Renang gaya bebas", "Jalan cepat di tempat (Marching in place)", "Lari gawang"], ans: 1 },
+                    { q: "Kalau di rumah ada tangga, cara latihannya gimana?", options: ["Lompat dari tangga teratas", "Meluncur di pegangan tangga", "Naik turun di 1 anak tangga pertama berulang-ulang"], ans: 2 }
+                ]
+            },
+            {
+                id: 6,
+                title: "Bab 6: Rahasia 'Ngemil' Olahraga Buat Si Super Sibuk",
+                icon: "coffee", iconColor: "text-amber-700",
+                points: [
+                    "Alasan klise nomor 1: 'Gak ada waktu'.",
+                    "Solusi jitu: 'Exercise Snacking' (Ngemil Olahraga). Pecah olahraga jadi porsi kecil-kecil.",
+                    "Cukup 5 menit pagi, 5 menit siang, 5 menit malam. Total 15 menit sehari!",
+                    "Konsistensi kecil setiap hari JAUH lebih baik daripada olahraga berat sebulan sekali."
+                ],
+                realLife: "Pagi: 5 menit regangin badan pakai handuk. Siang: 5 menit push-up dinding di sela kerja. Malam: 5 menit berdiri satu kaki pas sikat gigi. Selesai! Gak perlu ganti baju apalagi sampai keringetan lebay.",
+                quiz: [
+                    { q: "Apa itu konsep 'Exercise Snacking'?", options: ["Makan camilan sambil lari", "Memecah waktu olahraga jadi porsi kecil-kecil", "Olahraga khusus buat jualan snack"], ans: 1 },
+                    { q: "Berapa lama total waktu ideal buat ngemil olahraga dalam sehari?", options: ["3 jam", "15 menit (dibagi pagi, siang, malam)", "1 menit doang"], ans: 1 },
+                    { q: "Mana yang lebih disarankan untuk orang dewasa yang sibuk?", options: ["Olahraga berat sampai pingsan sebulan sekali", "Konsistensi kecil tiap hari (ngemil olahraga)", "Menunggu sampai punya waktu luang berjam-jam"], ans: 1 }
+                ]
+            }
+        ];
+
+        // --- STATE APLIKASI ---
+        let activeChapterIndex = 0;
+        let quizScores = {};
+        let currentQuizQuestion = 0;
+        let tempScore = 0;
+        let snacks = { morning: false, afternoon: false, night: false };
+
+        // --- FUNGSI MANAJEMEN TAMPILAN ---
+        function switchView(viewId) {
+            // Sembunyikan semua section
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            
+            // Tampilkan section yang diminta
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+
+            // Render konten sesuai view
+            if (viewId === 'home') renderHome();
+            if (viewId === 'chapter') renderChapter();
+            if (viewId === 'quiz') renderQuiz();
+            if (viewId === 'result') renderResult();
+
+            // Refresh lucide icons di DOM baru
+            lucide.createIcons();
+            
+            // Scroll to top
+            document.getElementById('app').scrollTop = 0;
+        }
+
+        // --- RENDER HALAMAN UTAMA (HOME) ---
+        function renderHome() {
+            // Update Progress
+            const progress = Math.round((Object.keys(quizScores).length / chapters.length) * 100);
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('progress-text').innerText = `${progress}%`;
+            
+            if (progress === 100) {
+                document.getElementById('progress-complete').classList.remove('hidden');
+            }
+
+            // Update List Bab
+            const listContainer = document.getElementById('chapter-list');
+            listContainer.innerHTML = chapters.map((chap, idx) => {
+                const isFinished = quizScores[chap.id];
+                const statusHtml = isFinished 
+                    ? `<span class="text-xs text-green-600 font-medium flex items-center mt-1"><i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Selesai</span>`
+                    : `<span class="text-xs text-orange-500 font-medium mt-1 inline-block">Mulai Belajar &rarr;</span>`;
+                
+                return `
+                <div onclick="goToChapter(${idx})" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between cursor-pointer hover:shadow-md transition-shadow active:scale-[0.98]">
+                    <div class="flex items-center flex-1">
+                        <div class="w-14 h-14 bg-orange-50 rounded-full flex items-center justify-center mr-4 shrink-0">
+                            <i data-lucide="${chap.icon}" class="w-8 h-8 ${chap.iconColor}"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-sm leading-tight pr-2">${chap.title}</h3>
+                            ${statusHtml}
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // --- RENDER HALAMAN MATERI (CHAPTER) ---
+        function renderChapter() {
+            const chap = chapters[activeChapterIndex];
+            
+            // Ikon
+            document.getElementById('chapter-icon-container').innerHTML = `<i data-lucide="${chap.icon}" class="w-10 h-10 ${chap.iconColor}"></i>`;
+            
+            // Judul
+            document.getElementById('chapter-title').innerText = chap.title;
+            
+            // Poin-poin
+            document.getElementById('chapter-points').innerHTML = chap.points.map(point => `
+                <li class="flex text-slate-700 leading-relaxed text-sm">
+                    <span class="text-orange-500 font-bold mr-3 mt-0.5">•</span>
+                    <span>${point}</span>
+                </li>
+            `).join('');
+
+            // Tips Realistis
+            document.getElementById('chapter-real-life').innerText = `"${chap.realLife}"`;
+        }
+
+        // --- RENDER HALAMAN KUIS ---
+        function renderQuiz() {
+            const chap = chapters[activeChapterIndex];
+            const q = chap.quiz[currentQuizQuestion];
+
+            document.getElementById('quiz-progress-text').innerText = `Pertanyaan ${currentQuizQuestion + 1} dari ${chap.quiz.length}`;
+            document.getElementById('quiz-question').innerText = q.q;
+
+            document.getElementById('quiz-options').innerHTML = q.options.map((opt, idx) => `
+                <button onclick="handleAnswer(${idx})" class="w-full bg-slate-700 hover:bg-slate-600 border border-slate-600 text-left p-4 rounded-xl text-slate-100 font-medium transition-all active:scale-95 shadow-sm">
+                    ${opt}
+                </button>
+            `).join('');
+        }
+
+        // --- RENDER HALAMAN HASIL ---
+        function renderResult() {
+            document.getElementById('result-score').innerText = `${tempScore} dari ${chapters[activeChapterIndex].quiz.length}`;
+        }
+
+        // --- LOGIKA AKSI ---
+        function goToChapter(index) {
+            activeChapterIndex = index;
+            switchView('chapter');
+        }
+
+        function startQuiz() {
+            currentQuizQuestion = 0;
+            tempScore = 0;
+            switchView('quiz');
+        }
+
+        function handleAnswer(selectedIndex) {
+            const chap = chapters[activeChapterIndex];
+            
+            // Cek kebenaran
+            if (selectedIndex === chap.quiz[currentQuizQuestion].ans) {
+                tempScore++;
+            }
+            
+            // Lanjut atau selesai
+            if (currentQuizQuestion < chap.quiz.length - 1) {
+                currentQuizQuestion++;
+                renderQuiz();
+                lucide.createIcons(); // refresh icon jika ada
+            } else {
+                // Tandai bab selesai
+                quizScores[chap.id] = true;
+                switchView('result');
+            }
+        }
+
+        // Habit tracker (Ngemil Olahraga)
+        function toggleSnack(time) {
+            snacks[time] = !snacks[time];
+            
+            const btn = document.getElementById(`btn-snack-${time}`);
+            const icon = document.getElementById(`icon-snack-${time}`);
+            
+            // Styling dinamis
+            if (snacks[time]) {
+                btn.classList.remove('bg-slate-50', 'border-slate-200', 'opacity-70');
+                if(time === 'morning') {
+                    btn.classList.add('bg-orange-100', 'border-2', 'border-orange-400');
+                    icon.classList.replace('text-slate-400', 'text-orange-500');
+                }
+                if(time === 'afternoon') {
+                    btn.classList.add('bg-yellow-100', 'border-2', 'border-yellow-400');
+                    icon.classList.replace('text-slate-400', 'text-yellow-600');
+                }
+                if(time === 'night') {
+                    btn.classList.add('bg-indigo-100', 'border-2', 'border-indigo-400');
+                    icon.classList.replace('text-slate-400', 'text-indigo-500');
+                }
+            } else {
+                // Kembalikan ke styling awal
+                btn.className = "flex flex-col items-center justify-center p-3 rounded-xl transition-all bg-slate-50 border border-slate-200 opacity-70";
+                icon.className = `w-6 h-6 mb-1 text-slate-400`;
+                // Kembalikan atribut khusus lucide
+                icon.setAttribute('data-lucide', time === 'morning' ? 'sun' : time === 'afternoon' ? 'coffee' : 'moon');
+                lucide.createIcons();
+            }
+        }
+
+        // --- INISIALISASI PERTAMA ---
+        document.addEventListener("DOMContentLoaded", () => {
+            switchView('home'); // Mulai dari halaman home
+        });
+
+    </script>
+</body>
+</html>
